@@ -111,7 +111,7 @@ class McpUserAccess
             return [];
         }
 
-        $level = self::assistantAccessLevel($user);
+        $level = self::assistantLevelForApplication($user, $application);
         $methods = [];
 
         if (in_array($level, [self::READ, self::BOTH], true)) {
@@ -123,6 +123,36 @@ class McpUserAccess
         }
 
         return $methods;
+    }
+
+    /**
+     * Effective Assistant level for one app. The "Manage MCP access" settings
+     * apply to the Assistant too: a per-app override wins outright, otherwise
+     * the user's assistant_access and MCP default are combined so granting
+     * write in either place enables it.
+     */
+    public static function assistantLevelForApplication(User $user, Application $application): string
+    {
+        $override = self::applicationOverrideLevel($user, $application);
+
+        if ($override !== null) {
+            return $override;
+        }
+
+        return self::combineLevels(self::assistantAccessLevel($user), self::effectiveLevel($user));
+    }
+
+    public static function combineLevels(string $a, string $b): string
+    {
+        $read = in_array($a, [self::READ, self::BOTH], true) || in_array($b, [self::READ, self::BOTH], true);
+        $write = in_array($a, [self::WRITE, self::BOTH], true) || in_array($b, [self::WRITE, self::BOTH], true);
+
+        return match (true) {
+            $read && $write => self::BOTH,
+            $write => self::WRITE,
+            $read => self::READ,
+            default => self::NONE,
+        };
     }
 
     public static function assistantAccessLevel(User $user): string

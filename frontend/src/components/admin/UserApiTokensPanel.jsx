@@ -279,7 +279,7 @@ function McpAccessDialog({ target, saving, onClose, onSave }) {
             Manage MCP access
           </DialogTitle>
           <DialogDescription>
-            Configure what <span className="font-medium text-foreground">{target.user?.name}</span> can do through MCP connectors and API tokens.
+            Configure what <span className="font-medium text-foreground">{target.user?.name}</span> can do through MCP connectors, API tokens and the in-app Assistant.
           </DialogDescription>
         </DialogHeader>
 
