@@ -126,6 +126,11 @@ class ApplicationSsoCredentials
             if ($departmentName !== '') {
                 $payload['department'] = $departmentName;
             }
+
+            $employeeId = trim((string) ($user->employee_id ?? ''));
+            if ($employeeId !== '') {
+                $payload['employee_id'] = $employeeId;
+            }
         }
 
         if (is_string($redirectTo) && $redirectTo !== '') {

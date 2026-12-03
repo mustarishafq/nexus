@@ -182,6 +182,7 @@ class ApplicationSsoCredentialTest extends TestCase
             'name' => 'John',
             'full_name' => 'John Michael Doe',
             'department_id' => $department->id,
+            'employee_id' => 'E1001',
             'profile_picture' => 'https://cdn.example.com/storage/avatars/john.jpg',
             'role' => 'admin',
             'is_approved' => true,
@@ -204,6 +205,7 @@ class ApplicationSsoCredentialTest extends TestCase
         $this->assertSame('John', $payload['name']);
         $this->assertSame('John Michael Doe', $payload['full_name']);
         $this->assertSame('Computer Science', $payload['department']);
+        $this->assertSame('E1001', $payload['employee_id']);
         $this->assertSame('/storage/avatars/john.jpg', $payload['profile_picture']);
     }
 
@@ -215,6 +217,7 @@ class ApplicationSsoCredentialTest extends TestCase
             'name' => 'John',
             'full_name' => 'John Michael Doe',
             'department_id' => $department->id,
+            'employee_id' => 'E1001',
             'profile_picture' => '/storage/avatars/john.jpg',
             'role' => 'admin',
             'is_approved' => true,
@@ -248,6 +251,7 @@ class ApplicationSsoCredentialTest extends TestCase
         $this->assertArrayNotHasKey('name', $payload);
         $this->assertArrayNotHasKey('full_name', $payload);
         $this->assertArrayNotHasKey('department', $payload);
+        $this->assertArrayNotHasKey('employee_id', $payload);
         $this->assertArrayNotHasKey('profile_picture', $payload);
     }
 
@@ -306,6 +310,34 @@ class ApplicationSsoCredentialTest extends TestCase
 
         $this->assertSame('John Michael Doe', $payload['full_name']);
         $this->assertArrayNotHasKey('department', $payload);
+    }
+
+    public function test_primary_launch_omits_empty_employee_id(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'primary@example.com',
+            'name' => 'John',
+            'employee_id' => ' ',
+            'role' => 'admin',
+            'is_approved' => true,
+        ]);
+        $token = $this->issueToken($user);
+        $application = Application::factory()->create([
+            'slug' => 'other-lms',
+            'auth_mode' => 'jwt',
+            'api_key' => 'test-api-key-with-at-least-32-characters',
+            'base_url' => 'https://other.example.com',
+            'visibility' => 'public',
+        ]);
+
+        $response = $this->withToken($token)
+            ->postJson("/api/applications/{$application->id}/launch")
+            ->assertOk();
+
+        $payload = (array) JWT::decode($response->json('token'), new Key($application->api_key, 'HS256'));
+
+        $this->assertSame('John', $payload['name']);
+        $this->assertArrayNotHasKey('employee_id', $payload);
     }
 
     public function test_primary_launch_omits_missing_profile_picture(): void

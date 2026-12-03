@@ -68,6 +68,7 @@ value in the JWT `redirect_to` claim.
    | `name`  | string | User's SSO **display name** (`users.name` in Nexus). **Omitted** when the user launches with an additional approved SSO email — only `email` is sent so your app can sign in without overwriting the local account profile. |
    | `full_name` | string | Formal / full name (`users.full_name`). **Omitted** when empty — Nexus does not invent a fallback — or when the user launches with an additional SSO email. |
    | `department` | string | Department display name (`departments.name` via `users.department_id`). **Omitted** when the user has no department, or when launching with an additional SSO email. |
+   | `employee_id` | string | Employee number (`users.employee_id`). **Omitted** when empty or when the user launches with an additional SSO email. Keep it as text, and do not clear a stored number when the claim is absent. |
    | `profile_picture` | string | Absolute URL to the user's profile picture in Nexus. **Omitted** when no picture is set or when the user launches with an additional SSO email. Use this to sync the avatar into your system on each login. |
    | `sys`   | string | Slug of the application being launched  |
     | `return_to` | string | Nexus URL to redirect user to after logout |
@@ -76,7 +77,7 @@ value in the JWT `redirect_to` claim.
    | `exp`   | int    | Expiry timestamp (Unix seconds, iat + 60)    |
 
 **Additional-email launches** (approved alternate SSO email) omit **all** profile claims:
-no `name`, `full_name`, `department`, or `profile_picture` — only `email` (and standard claims) so your app can sign in without overwriting the local account profile.
+no `name`, `full_name`, `department`, `employee_id`, or `profile_picture` — only `email` (and standard claims) so your app can sign in without overwriting the local account profile.
 
 4. **Find or provision the user** by `email`
 5. **Sync profile picture** — if `profile_picture` is present, store or update the user's avatar URL in your system
