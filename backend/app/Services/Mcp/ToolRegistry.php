@@ -5,6 +5,8 @@ namespace App\Services\Mcp;
 use App\Services\Mcp\Tools\CallApplicationApiTool;
 use App\Services\Mcp\Tools\DescribeApplicationApiTool;
 use App\Services\Mcp\Tools\GetApplicationUsageStatsTool;
+use App\Services\Mcp\Tools\GetAttendanceRecordsTool;
+use App\Services\Mcp\Tools\GetAttendanceSummaryTool;
 use App\Services\Mcp\Tools\ListApplicationsTool;
 use Illuminate\Container\Container;
 
@@ -16,6 +18,8 @@ class ToolRegistry
         DescribeApplicationApiTool::class,
         CallApplicationApiTool::class,
         GetApplicationUsageStatsTool::class,
+        GetAttendanceSummaryTool::class,
+        GetAttendanceRecordsTool::class,
     ];
 
     /** @var array<string, McpTool>|null */
