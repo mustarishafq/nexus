@@ -292,7 +292,10 @@ class McpUserAccess
             'get_employee',
             'get_org_chart',
             'list_calendar_events',
-            'get_event_attendance' => self::canRead($user),
+            'get_event_attendance',
+            'list_feed_posts',
+            'get_feed_post',
+            'list_announcements' => self::canRead($user),
             'call_application_api' => self::canRead($user) || self::canWrite($user),
             default => false,
         };

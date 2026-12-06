@@ -9,10 +9,13 @@ use App\Services\Mcp\Tools\GetAttendanceRecordsTool;
 use App\Services\Mcp\Tools\GetAttendanceSummaryTool;
 use App\Services\Mcp\Tools\GetEmployeeTool;
 use App\Services\Mcp\Tools\GetEventAttendanceTool;
+use App\Services\Mcp\Tools\GetFeedPostTool;
 use App\Services\Mcp\Tools\GetOrgChartTool;
+use App\Services\Mcp\Tools\ListAnnouncementsTool;
 use App\Services\Mcp\Tools\ListApplicationsTool;
 use App\Services\Mcp\Tools\ListCalendarEventsTool;
 use App\Services\Mcp\Tools\ListDepartmentsTool;
+use App\Services\Mcp\Tools\ListFeedPostsTool;
 use App\Services\Mcp\Tools\SearchEmployeesTool;
 use Illuminate\Container\Container;
 
@@ -32,6 +35,9 @@ class ToolRegistry
         GetOrgChartTool::class,
         ListCalendarEventsTool::class,
         GetEventAttendanceTool::class,
+        ListFeedPostsTool::class,
+        GetFeedPostTool::class,
+        ListAnnouncementsTool::class,
     ];
 
     /** @var array<string, McpTool>|null */
