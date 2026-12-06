@@ -9,13 +9,18 @@ use App\Services\Mcp\Tools\GetAttendanceRecordsTool;
 use App\Services\Mcp\Tools\GetAttendanceSummaryTool;
 use App\Services\Mcp\Tools\GetEmployeeTool;
 use App\Services\Mcp\Tools\GetEventAttendanceTool;
+use App\Services\Mcp\Tools\GetExpLeaderboardTool;
+use App\Services\Mcp\Tools\GetExpSummaryTool;
 use App\Services\Mcp\Tools\GetFeedPostTool;
 use App\Services\Mcp\Tools\GetOrgChartTool;
+use App\Services\Mcp\Tools\GetQuizResultsTool;
+use App\Services\Mcp\Tools\GetQuizSessionResultsTool;
 use App\Services\Mcp\Tools\ListAnnouncementsTool;
 use App\Services\Mcp\Tools\ListApplicationsTool;
 use App\Services\Mcp\Tools\ListCalendarEventsTool;
 use App\Services\Mcp\Tools\ListDepartmentsTool;
 use App\Services\Mcp\Tools\ListFeedPostsTool;
+use App\Services\Mcp\Tools\ListQuizzesTool;
 use App\Services\Mcp\Tools\SearchEmployeesTool;
 use Illuminate\Container\Container;
 
@@ -38,6 +43,11 @@ class ToolRegistry
         ListFeedPostsTool::class,
         GetFeedPostTool::class,
         ListAnnouncementsTool::class,
+        GetExpLeaderboardTool::class,
+        GetExpSummaryTool::class,
+        ListQuizzesTool::class,
+        GetQuizResultsTool::class,
+        GetQuizSessionResultsTool::class,
     ];
 
     /** @var array<string, McpTool>|null */

@@ -295,7 +295,12 @@ class McpUserAccess
             'get_event_attendance',
             'list_feed_posts',
             'get_feed_post',
-            'list_announcements' => self::canRead($user),
+            'list_announcements',
+            'get_exp_leaderboard',
+            'get_exp_summary',
+            'list_quizzes',
+            'get_quiz_results',
+            'get_quiz_session_results' => self::canRead($user),
             'call_application_api' => self::canRead($user) || self::canWrite($user),
             default => false,
         };
