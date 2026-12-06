@@ -7,7 +7,11 @@ use App\Services\Mcp\Tools\DescribeApplicationApiTool;
 use App\Services\Mcp\Tools\GetApplicationUsageStatsTool;
 use App\Services\Mcp\Tools\GetAttendanceRecordsTool;
 use App\Services\Mcp\Tools\GetAttendanceSummaryTool;
+use App\Services\Mcp\Tools\GetEmployeeTool;
+use App\Services\Mcp\Tools\GetOrgChartTool;
 use App\Services\Mcp\Tools\ListApplicationsTool;
+use App\Services\Mcp\Tools\ListDepartmentsTool;
+use App\Services\Mcp\Tools\SearchEmployeesTool;
 use Illuminate\Container\Container;
 
 class ToolRegistry
@@ -20,6 +24,10 @@ class ToolRegistry
         GetApplicationUsageStatsTool::class,
         GetAttendanceSummaryTool::class,
         GetAttendanceRecordsTool::class,
+        ListDepartmentsTool::class,
+        SearchEmployeesTool::class,
+        GetEmployeeTool::class,
+        GetOrgChartTool::class,
     ];
 
     /** @var array<string, McpTool>|null */

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\AttendanceReportService;
 use App\Services\Mcp\McpJsonSchema;
 use App\Services\Mcp\McpTool;
+use App\Support\McpLookup;
 use InvalidArgumentException;
 
 class GetAttendanceRecordsTool implements McpTool
@@ -47,7 +48,7 @@ class GetAttendanceRecordsTool implements McpTool
         );
 
         $person = ! empty($arguments['user'])
-            ? $this->reports->findUser((string) $arguments['user'])
+            ? McpLookup::user((string) $arguments['user'])
             : null;
 
         if ($person && $person->id !== $user->id && ! $this->reports->canViewAll($user)) {
@@ -55,7 +56,7 @@ class GetAttendanceRecordsTool implements McpTool
         }
 
         $department = ! empty($arguments['department'])
-            ? $this->reports->findDepartment((string) $arguments['department'])
+            ? McpLookup::department((string) $arguments['department'])
             : null;
 
         $type = $arguments['type'] ?? null;

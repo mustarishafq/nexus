@@ -12,6 +12,7 @@ use App\Models\AccessGroup;
 use App\Models\Department;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\OrgChartService;
 use App\Services\PermissionService;
 use App\Services\ProfileNudgeService;
 use App\Services\ResourceEmployeeForwarder;
@@ -27,7 +28,6 @@ use App\Support\UserRoles;
 use App\Support\UserXlsxExporter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
@@ -408,7 +408,7 @@ class UserController extends Controller
         ], UserProfileSerializer::expDirectoryFields($user)));
     }
 
-    public function orgChart(Request $request): JsonResponse
+    public function orgChart(Request $request, OrgChartService $orgChart): JsonResponse
     {
         $viewer = $this->authenticatedUser($request);
 
@@ -422,39 +422,7 @@ class UserController extends Controller
 
         $departmentId = isset($validated['department_id']) ? (int) $validated['department_id'] : null;
 
-        $users = $this->filterUsersInOrgStructure($this->orgChartUsers($departmentId));
-
-        $nodesById = $users->keyBy('id');
-        $childrenByManager = [];
-
-        foreach ($users as $user) {
-            $managerId = $user->manager_id;
-            if ($managerId !== null && ! $nodesById->has($managerId)) {
-                $managerId = null;
-            }
-
-            $childrenByManager[$managerId ?? 0][] = $user->id;
-        }
-
-        $buildBranch = function (?int $managerKey) use (&$buildBranch, $childrenByManager, $nodesById): array {
-            $childIds = $childrenByManager[$managerKey ?? 0] ?? [];
-
-            return collect($childIds)
-                ->map(function (int $userId) use (&$buildBranch, $nodesById) {
-                    $user = $nodesById->get($userId);
-                    if (! $user) {
-                        return null;
-                    }
-
-                    return [
-                        'user' => UserProfileSerializer::orgChartNode($user),
-                        'reports' => $buildBranch($user->id),
-                    ];
-                })
-                ->filter()
-                ->values()
-                ->all();
-        };
+        $tree = $orgChart->tree($departmentId);
 
         $departments = Department::query()
             ->whereHas('users', fn ($query) => $query->where('is_approved', true))
@@ -467,14 +435,14 @@ class UserController extends Controller
             return response()->json([
                 'department' => $department ? ['id' => $department->id, 'name' => $department->name] : null,
                 'departments' => $departments,
-                'tree' => $this->enrichOrgChartTree($buildBranch(null)),
+                'tree' => $this->enrichOrgChartTree($tree),
             ]);
         }
 
         return response()->json([
             'department' => null,
             'departments' => $departments,
-            'tree' => $this->enrichOrgChartTree($buildBranch(null)),
+            'tree' => $this->enrichOrgChartTree($tree),
         ]);
     }
 
@@ -1254,135 +1222,6 @@ class UserController extends Controller
         app(ResourceEmployeeForwarder::class)->pushUserAfterResponse($user);
 
         return response()->json(['message' => 'User removed.']);
-    }
-
-    /**
-     * @return Collection<int, User>
-     */
-    private function orgChartUsers(?int $departmentId)
-    {
-        if ($departmentId === null) {
-            return User::query()
-                ->with('department')
-                ->where('is_approved', true)
-                ->orderBy('full_name')
-                ->limit(500)
-                ->get();
-        }
-
-        $seedIds = User::query()
-            ->where('is_approved', true)
-            ->where('department_id', $departmentId)
-            ->pluck('id');
-
-        if ($seedIds->isEmpty()) {
-            return collect();
-        }
-
-        $relatedIds = $seedIds->unique()->values();
-
-        $seedUsers = User::query()
-            ->whereIn('id', $seedIds)
-            ->get(['id', 'department_id', 'manager_id']);
-
-        $managerIds = $seedUsers->pluck('manager_id')->filter()->unique()->values();
-        $managersById = $managerIds->isEmpty()
-            ? collect()
-            : User::query()
-                ->whereIn('id', $managerIds)
-                ->where('is_approved', true)
-                ->get(['id', 'department_id', 'manager_id'])
-                ->keyBy('id');
-
-        foreach ($seedUsers as $seedUser) {
-            $current = $seedUser;
-
-            while ($current->manager_id) {
-                if ($relatedIds->contains($current->manager_id)) {
-                    break;
-                }
-
-                $manager = $managersById->get($current->manager_id);
-
-                if (! $manager) {
-                    $manager = User::query()
-                        ->where('id', $current->manager_id)
-                        ->where('is_approved', true)
-                        ->first(['id', 'department_id', 'manager_id']);
-
-                    if ($manager) {
-                        $managersById->put($manager->id, $manager);
-                    }
-                }
-
-                if (! $manager) {
-                    break;
-                }
-
-                $relatedIds->push($manager->id);
-
-                if ($manager->department_id === $departmentId) {
-                    $current = $manager;
-
-                    continue;
-                }
-
-                break;
-            }
-        }
-
-        $relatedIds = $relatedIds->unique()->values();
-
-        $frontier = $seedIds;
-        while ($frontier->isNotEmpty()) {
-            $reportIds = User::query()
-                ->where('is_approved', true)
-                ->whereIn('manager_id', $frontier)
-                ->pluck('id')
-                ->unique()
-                ->filter(fn (int $id) => ! $relatedIds->contains($id))
-                ->values();
-
-            if ($reportIds->isEmpty()) {
-                break;
-            }
-
-            $relatedIds = $relatedIds->merge($reportIds)->unique()->values();
-            $frontier = $reportIds;
-        }
-
-        return User::query()
-            ->with('department')
-            ->where('is_approved', true)
-            ->whereIn('id', $relatedIds)
-            ->orderBy('full_name')
-            ->get();
-    }
-
-    /**
-     * Keep only users that belong to a reporting line:
-     * assigned to a manager, or leading at least one direct report.
-     *
-     * @param  Collection<int, User>  $users
-     * @return Collection<int, User>
-     */
-    private function filterUsersInOrgStructure($users)
-    {
-        if ($users->isEmpty()) {
-            return $users;
-        }
-
-        $userIds = $users->pluck('id');
-
-        $leaderIds = User::query()
-            ->where('is_approved', true)
-            ->whereIn('manager_id', $userIds)
-            ->pluck('manager_id')
-            ->unique();
-
-        return $users
-            ->filter(fn (User $user) => $user->manager_id !== null || $leaderIds->contains($user->id))
-            ->values();
     }
 
     private function wouldCreateManagerCycle(User $user, ?int $managerId): bool

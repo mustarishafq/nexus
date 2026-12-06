@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\AttendanceReportService;
 use App\Services\Mcp\McpJsonSchema;
 use App\Services\Mcp\McpTool;
+use App\Support\McpLookup;
 
 class GetAttendanceSummaryTool implements McpTool
 {
@@ -44,7 +45,7 @@ class GetAttendanceSummaryTool implements McpTool
         );
 
         $department = ! empty($arguments['department'])
-            ? $this->reports->findDepartment((string) $arguments['department'])
+            ? McpLookup::department((string) $arguments['department'])
             : null;
 
         return $this->reports->summary($user, $start, $end, $department);

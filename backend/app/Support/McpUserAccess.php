@@ -286,7 +286,11 @@ class McpUserAccess
             'describe_application_api',
             'get_application_usage_stats',
             'get_attendance_summary',
-            'get_attendance_records' => self::canRead($user),
+            'get_attendance_records',
+            'list_departments',
+            'search_employees',
+            'get_employee',
+            'get_org_chart' => self::canRead($user),
             'call_application_api' => self::canRead($user) || self::canWrite($user),
             default => false,
         };
