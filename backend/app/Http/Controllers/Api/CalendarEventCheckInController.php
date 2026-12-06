@@ -7,10 +7,9 @@ use App\Models\CalendarEvent;
 use App\Models\CalendarEventAttendance;
 use App\Models\User;
 use App\Services\GamificationService;
-use App\Services\PermissionService;
+use App\Support\CalendarEventAccess;
 use App\Support\ApiTokenAuth;
 use App\Support\CalendarEventCheckInForm;
-use App\Support\PermissionCatalog;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -476,13 +475,6 @@ class CalendarEventCheckInController extends Controller
 
     protected function userCanManageEvent(User $user, CalendarEvent $calendarEvent): bool
     {
-        if (PermissionService::can($user, PermissionCatalog::CALENDAR_MANAGE)) {
-            return true;
-        }
-
-        $email = strtolower(trim((string) $user->email));
-        $ownerEmail = strtolower(trim((string) $calendarEvent->created_by));
-
-        return $email !== '' && $ownerEmail !== '' && $email === $ownerEmail;
+        return CalendarEventAccess::canManage($user, $calendarEvent);
     }
 }

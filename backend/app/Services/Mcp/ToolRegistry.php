@@ -8,8 +8,10 @@ use App\Services\Mcp\Tools\GetApplicationUsageStatsTool;
 use App\Services\Mcp\Tools\GetAttendanceRecordsTool;
 use App\Services\Mcp\Tools\GetAttendanceSummaryTool;
 use App\Services\Mcp\Tools\GetEmployeeTool;
+use App\Services\Mcp\Tools\GetEventAttendanceTool;
 use App\Services\Mcp\Tools\GetOrgChartTool;
 use App\Services\Mcp\Tools\ListApplicationsTool;
+use App\Services\Mcp\Tools\ListCalendarEventsTool;
 use App\Services\Mcp\Tools\ListDepartmentsTool;
 use App\Services\Mcp\Tools\SearchEmployeesTool;
 use Illuminate\Container\Container;
@@ -28,6 +30,8 @@ class ToolRegistry
         SearchEmployeesTool::class,
         GetEmployeeTool::class,
         GetOrgChartTool::class,
+        ListCalendarEventsTool::class,
+        GetEventAttendanceTool::class,
     ];
 
     /** @var array<string, McpTool>|null */

@@ -9,10 +9,9 @@ use App\Models\CalendarEvent;
 use App\Models\User;
 use App\Services\CalendarEventNotificationService;
 use App\Services\CalendarEventRecurrenceService;
-use App\Services\PermissionService;
+use App\Support\CalendarEventAccess;
 use App\Support\ApiTokenAuth;
 use App\Support\CalendarEventCheckInForm;
-use App\Support\PermissionCatalog;
 use App\Support\SyncAssignmentRecords;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -446,72 +445,17 @@ class CalendarEventController extends Controller
 
     protected function scopedEventsQuery(User $user)
     {
-        if (PermissionService::can($user, PermissionCatalog::CALENDAR_VIEW_ALL)) {
-            return CalendarEvent::query();
-        }
-
-        $email = strtolower(trim((string) $user->email));
-        $userId = $user->id;
-
-        return CalendarEvent::query()->with('attendees')->where(function ($query) use ($email, $userId) {
-            $query
-                ->whereRaw('LOWER(created_by) = ?', [$email])
-                ->orWhereHas('attendees', fn ($attendeeQuery) => $attendeeQuery->where('email', $email))
-                ->orWhereHas('checkIns', function ($checkInQuery) use ($email, $userId) {
-                    $checkInQuery->where(function ($inner) use ($email, $userId) {
-                        $inner->where('user_id', $userId);
-
-                        if ($email !== '') {
-                            $inner->orWhere('email', $email);
-                        }
-                    });
-                });
-        });
+        return CalendarEventAccess::visibleQuery($user);
     }
 
     protected function userCanViewEvent(User $user, CalendarEvent $calendarEvent): bool
     {
-        if (PermissionService::can($user, PermissionCatalog::CALENDAR_VIEW_ALL)) {
-            return true;
-        }
-
-        $email = strtolower(trim((string) $user->email));
-
-        if ($email !== '' && strtolower(trim((string) $calendarEvent->created_by)) === $email) {
-            return true;
-        }
-
-        $calendarEvent->loadMissing('attendees');
-        $attendees = collect($calendarEvent->attendeeEmailList())
-            ->map(fn ($value) => strtolower(trim((string) $value)))
-            ->filter()
-            ->all();
-
-        if (in_array($email, $attendees, true)) {
-            return true;
-        }
-
-        return $calendarEvent->checkIns()
-            ->where(function ($query) use ($user, $email) {
-                $query->where('user_id', $user->id);
-
-                if ($email !== '') {
-                    $query->orWhere('email', $email);
-                }
-            })
-            ->exists();
+        return CalendarEventAccess::canView($user, $calendarEvent);
     }
 
     protected function userCanManageEvent(User $user, CalendarEvent $calendarEvent): bool
     {
-        if (PermissionService::can($user, PermissionCatalog::CALENDAR_MANAGE)) {
-            return true;
-        }
-
-        $email = strtolower(trim((string) $user->email));
-        $ownerEmail = strtolower(trim((string) $calendarEvent->created_by));
-
-        return $email !== '' && $ownerEmail !== '' && $email === $ownerEmail;
+        return CalendarEventAccess::canManage($user, $calendarEvent);
     }
 
     protected function wasScheduleChanged(CalendarEvent $calendarEvent, array $validated): bool
