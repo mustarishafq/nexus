@@ -282,7 +282,7 @@ class McpUserAccess
     public static function canListTool(User $user, string $toolName): bool
     {
         return match ($toolName) {
-            'list_applications', 'describe_application_api' => self::canRead($user),
+            'list_applications', 'describe_application_api', 'get_application_usage_stats' => self::canRead($user),
             'call_application_api' => self::canRead($user) || self::canWrite($user),
             default => false,
         };
