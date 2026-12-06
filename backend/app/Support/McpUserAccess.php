@@ -300,7 +300,8 @@ class McpUserAccess
             'get_exp_summary',
             'list_quizzes',
             'get_quiz_results',
-            'get_quiz_session_results' => self::canRead($user),
+            'get_quiz_session_results',
+            'get_network_health' => self::canRead($user),
             'call_application_api' => self::canRead($user) || self::canWrite($user),
             default => false,
         };

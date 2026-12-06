@@ -12,6 +12,7 @@ use App\Services\Mcp\Tools\GetEventAttendanceTool;
 use App\Services\Mcp\Tools\GetExpLeaderboardTool;
 use App\Services\Mcp\Tools\GetExpSummaryTool;
 use App\Services\Mcp\Tools\GetFeedPostTool;
+use App\Services\Mcp\Tools\GetNetworkHealthTool;
 use App\Services\Mcp\Tools\GetOrgChartTool;
 use App\Services\Mcp\Tools\GetQuizResultsTool;
 use App\Services\Mcp\Tools\GetQuizSessionResultsTool;
@@ -48,6 +49,7 @@ class ToolRegistry
         ListQuizzesTool::class,
         GetQuizResultsTool::class,
         GetQuizSessionResultsTool::class,
+        GetNetworkHealthTool::class,
     ];
 
     /** @var array<string, McpTool>|null */
